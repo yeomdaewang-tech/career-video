@@ -530,6 +530,7 @@
   .sheet .to, dialog .to { margin: 16px 0 0; padding: 0; background: none; color: var(--ink-2); }
   .for-teacher { margin-top: 32px; text-align: center; color: var(--ink-2); font-size: .9375rem; }
   .for-teacher a { display: inline-block; padding: 8px; font-weight: 700; }
+  .remote button:disabled, .remote select:disabled, .remote input:disabled { opacity: .4; cursor: default; }
 </style>
 </head>
 <body>
@@ -556,7 +557,7 @@
   'use strict';
 
   const APP_ID = 'career-video-explorer';
-  const APP_VERSION = '2.7.0';
+  const APP_VERSION = '2.7.1';
   const SCHEMA = 1;
   const KEY_PROFILE = 'cve:profile';
   const KEY_CARD = 'cve:card:';
@@ -1536,10 +1537,19 @@
     if (d.event === 'onError') { playerTrouble(d.info); return; }
     const info = d.info || {};
     const num = (x) => typeof x === 'number' && isFinite(x);
-    if (num(info.currentTime) && info.currentTime >= 0) player.time = info.currentTime;
     if (num(info.playerState)) {
+      if (info.playerState === -1) player.before = true;
+      else if (info.playerState !== 3) { player.before = false; setAd(false); }
       player.state = player.heard = info.playerState;
       if (info.playerState === 1) tellPlayer('');
+    }
+    if (num(info.currentTime) && info.currentTime >= 0) {
+      const t = info.currentTime;
+      if (player.before) {   // 영상이 시작되기 전: 흐르는 시각은 광고의 시각이므로 영상 시각으로 쓰지 않는다
+        if (player.adAt != null && t > player.adAt && t < player.adAt + 3) setAd(true);
+        player.adAt = t;
+        if (player.time == null) player.time = 0;
+      } else player.time = t;
     }
     if (num(info.duration) && info.duration > 0) player.dur = info.duration;
     if (num(info.playbackRate) && info.playbackRate > 0) player.rate = info.playbackRate;
@@ -1551,6 +1561,13 @@
     if (!n) return;
     n.hidden = !text;
     n.replaceChildren(...(text ? [text] : []), ...(text && link ? [' ', link] : []));
+  }
+  /* 광고 중에는 단추가 듣지 않으므로 잠그고 까닭을 알려 준다 */
+  function setAd(on) {
+    if (!on) player.adAt = null;
+    if (player.ad === on) return;
+    player.ad = on;
+    tellPlayer(on ? '유튜브 광고 중입니다. 광고가 끝나면 단추를 쓸 수 있습니다.' : '');
   }
   function playerTrouble(code) {
     const at = player.time ? '&t=' + Math.floor(player.time) + 's' : '';
@@ -1581,7 +1598,7 @@
         if (!going) {
           const frame = player.frame, t0 = player.time || 0;
           setTimeout(() => {
-            if (player.frame !== frame || player.heard === 1 || (player.time || 0) > t0 + 0.3) return;
+            if (player.frame !== frame || player.ad || player.heard === 1 || (player.time || 0) > t0 + 0.3) return;
             player.state = player.heard;
             updateRemote();
             tellPlayer('재생이 시작되지 않으면 영상 화면 가운데의 재생 표시를 한 번 직접 눌러 주세요. 그다음부터는 아래 단추로 조작할 수 있습니다.');
@@ -1594,6 +1611,7 @@
         const scr = player.el.querySelector('.screen');
         if (scr) scr.requestFullscreen().catch(() => toast('전체 화면으로 바꾸지 못했습니다.'));
       }, 'wide') : null;
+      if (full) full.dataset.full = '';
       remoteEl = h('div', { class: 'remote', role: 'group', 'aria-label': '영상 조작' },
         h('div', { class: 'seek' }, bar, h('span', { class: 'clock' })),
         h('div', { class: 'keys' }, play, btn('5초 뒤로', () => jump(-5)), btn('5초 앞으로', () => jump(5)), speed, btn('처음부터', () => seek(0), 'wide'), full));
@@ -1607,6 +1625,7 @@
     const going = player.state === 1 || player.state === 3;
     if (remoteEl._play.textContent !== (going ? '일시 정지' : '재생')) remoteEl._play.textContent = going ? '일시 정지' : '재생';
     const bar = remoteEl._bar;
+    remoteEl.querySelectorAll('.seek input, .keys button:not([data-full]), .keys select').forEach((x) => { x.disabled = !!player.ad; });
     bar.max = String(Math.max(1, Math.floor(player.dur)));
     if (!dragging) bar.value = String(Math.floor(player.time || 0));
     const at = dragging ? Number(bar.value) : player.time || 0;
@@ -1632,7 +1651,7 @@
           sandbox: 'allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox' });
       }
       const frame = h('iframe', attrs);
-      Object.assign(player, { frame, win: null, vid: v.id, cardId: c.id, time: start || null, ready: false, state: -1, heard: -1, dur: 0, rate: 1 });
+      Object.assign(player, { frame, win: null, vid: v.id, cardId: c.id, time: start || null, before: false, ad: false, adAt: null, ready: false, state: -1, heard: -1, dur: 0, rate: 1 });
       const late = h('p', { class: 'msg warn player-late', hidden: true }, '영상이 뜨지 않으면 인터넷 연결을 확인하거나 “영상을 새 탭에서 보기”를 누르세요.');
       player.note = h('p', { class: 'msg warn player-note', role: 'status', hidden: true });
       frame.addEventListener('load', () => {
@@ -1656,7 +1675,7 @@
     dragging = false;
     if (player.frame) {
       player.el.replaceChildren();
-      Object.assign(player, { frame: null, win: null, note: null, vid: '', cardId: '', time: null, ready: false, state: -1, heard: -1, dur: 0, rate: 1 });
+      Object.assign(player, { frame: null, win: null, note: null, vid: '', cardId: '', time: null, before: false, ad: false, adAt: null, ready: false, state: -1, heard: -1, dur: 0, rate: 1 });
     }
     updateRemote();
     document.body.classList.remove('watching');
@@ -1677,6 +1696,7 @@
     document.body.classList.toggle('watching', on);
   }
   function putTime(input) {
+    if (player.frame && player.ad) { toast('지금은 광고입니다. 영상이 시작되면 눌러 주세요.'); return false; }
     if (!player.frame || player.time == null) { toast('영상을 재생한 뒤에 눌러 주세요.'); return false; }
     input.value = clock(player.time);
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1853,7 +1873,7 @@
         let i = c.memo.marks.findIndex((m) => !filled(m.time) && !filled(m.text));
         if (i < 0) {
           if (add.hidden) { toast('메모는 50줄까지 쓸 수 있습니다.'); return; }
-          if (player.time == null) { putTime(null); return; }
+          if (player.time == null || player.ad) { putTime(null); return; }
           add.click(); i = c.memo.marks.length - 1;
         }
         const [t, x] = box.children[i].querySelectorAll('input');
