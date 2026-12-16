@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<!-- ===== 처음 한 번 고칠 곳: 빈 시트 주소 =====
+     아래 줄 끝의 따옴표 두 개 사이에, 새로 만든 빈 시트의 주소를 붙여 넣고 저장하세요.
+     우리 반 기록이 쌓이는 시트가 아니라, 나눠 주려고 따로 만든 빈 시트여야 합니다.
+     만드는 방법: 교사용/빈 시트 만들기 안내.md -->
+<meta name="sheet-url" content="https://docs.google.com/spreadsheets/d/1KeylW6z4BbpDBqfDs7GsqdLUE9_Nsc1JIKVd60TLkTE/edit?usp=sharing">
+<!-- ================================================= -->
+<title>선생님 시작하기 – 진로 영상 탐구</title>
+<style>
+  :root {
+    --ground: #f2f5fa; --sheet: #fff; --soft: #f2f5fa; --ink: #17202e; --ink-2: #4b5669; --line: #dce3ed; --line-strong: #8491a5;
+    --blue: #1a56db; --blue-dark: #1443ad; --blue-soft: #eaf1ff; --blue-line: #c3d5fb;
+    --warn: #754700; --warn-soft: #fff3d9; --go: #0b6b3a; --go-soft: #e3f5ea; --radius: 12px;
+    --lift: 0 1px 2px rgba(23, 32, 46, .06), 0 4px 12px rgba(23, 32, 46, .05);
+    --font: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1.0625rem/1.65 var(--font); word-break: keep-all; overflow-wrap: anywhere; }
+  h1, h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+  ol, ul { list-style: none; }
+  h1, h2 { letter-spacing: -.02em; }
+  button, input { font: inherit; color: inherit; }
+  a { color: var(--blue); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .top { background: var(--sheet); border-bottom: 1px solid var(--line); }
+  .top div { max-width: 800px; margin: 0 auto; padding: 8px 24px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .top b { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.125rem; }
+  .top svg { width: 32px; height: 32px; flex: none; }
+  .top a { font-size: .9375rem; font-weight: 700; padding: 12px 0; }
+  main { max-width: 800px; margin: 0 auto; padding: 32px 24px 96px; }
+  h1 { font-size: clamp(1.625rem, 4.5vw, 2.125rem); line-height: 1.25; font-weight: 800; }
+  .lead { margin: 8px 0 24px; color: var(--ink-2); }
+  .notice { background: var(--warn-soft); color: var(--warn); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 20px; border: 1.5px solid #b9c3d2; border-radius: var(--radius); background: var(--sheet); color: var(--ink); font-weight: 700; line-height: 1.35; text-decoration: none; cursor: pointer; }
+  .btn:hover { border-color: var(--ink); }
+  .btn.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.main:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+  .btn.tone { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue-dark); }
+  .btn.plain { border-color: transparent; background: none; color: var(--blue); padding-inline: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+
+  /* 네 단계: 한 번에 하나만 펼친다 */
+  .steps { display: grid; gap: 12px; }
+  .step { background: var(--sheet); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--lift); }
+  .step h2 { font-size: 1.1875rem; line-height: 1.4; }
+  .step h2 button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px 24px; border: 0; background: none; text-align: left; font-weight: 800; cursor: pointer; border-radius: 16px; }
+  .step h2 i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--line); font-style: normal; font-size: 1rem; }
+  .step.on h2 i { background: var(--blue); color: #fff; }
+  .step.done:not(.on) h2 i { background: var(--go); color: #fff; }
+  .step .in { padding: 0 24px 24px 68px; }
+  .do { counter-reset: d; display: grid; gap: 10px; }
+  .do > li { counter-increment: d; position: relative; padding-left: 32px; }
+  .do > li::before { content: counter(d); position: absolute; left: 0; top: .2em; width: 22px; height: 22px; border-radius: 50%; background: var(--soft); border: 1px solid var(--line); font-size: .8125rem; font-weight: 800; line-height: 20px; text-align: center; }
+  .do small, .help { display: block; color: var(--ink-2); font-size: .9375rem; }
+  label { display: block; font-weight: 700; margin-top: 16px; }
+  input { width: 100%; min-height: 48px; margin-top: 4px; padding: 10px 14px; background: #fff; border: 1.5px solid var(--line-strong); border-radius: var(--radius); }
+  input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-line); }
+  .msg { margin-top: 12px; padding: 12px 16px; border-radius: var(--radius); background: var(--warn-soft); color: var(--warn); font-weight: 700; }
+  .msg.wait { background: var(--soft); color: var(--ink-2); }
+  .ok { margin-top: 16px; padding: 20px; border: 2px solid var(--go); border-radius: 16px; background: var(--go-soft); }
+  .ok b.t { color: var(--go); font-size: 1.125rem; }
+  .ok input { font-size: .9375rem; }
+  details { margin-top: 12px; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius); }
+  summary { cursor: pointer; font-weight: 700; padding: 12px 16px; }
+  details > div { padding: 0 16px 16px; display: grid; gap: 8px; }
+  .in details { background: var(--soft); border: 0; }
+  .more { margin-top: 40px; }
+  .more > h2 { font-size: 1.375rem; font-weight: 800; }
+  dt { font-weight: 700; margin-top: 8px; }
+  dd { color: var(--ink-2); }
+  #toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 24px; border-radius: var(--radius); max-width: calc(100vw - 32px); }
+  @media (max-width: 620px) {
+    main { padding: 24px 16px 64px; }
+    .top div { padding: 4px 16px; min-height: 56px; }
+    .step h2 button { padding: 16px; }
+    .step .in { padding: 0 16px 20px; }
+    .in > .row .btn:not(.plain) { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <b><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1a56db"/><path d="M12 9.5v13l11-6.5z" fill="#fff"/></svg>진로 영상 탐구</b>
+  <a href="./">학생 화면 보기</a>
+</div></header>
+<main>
+  <h1>선생님 시작하기</h1>
+  <p class="lead">학생이 <b>제출</b>을 누르면 <b>선생님의 구글 시트</b>에 카드가 쌓입니다. 처음 한 번만 준비하면 됩니다. 컴퓨터의 크롬에서 해 주세요.</p>
+  <div id="notes"></div>
+
+  <ol class="steps">
+    <li class="step" data-n="1"><h2><button type="button"><i>1</i><span>내 시트 만들기</span></button></h2><div class="in">
+      <ol class="do">
+        <li>기록을 모을 구글 계정으로 로그인합니다. <small>학교 계정을 권합니다.</small></li>
+        <li>아래 버튼을 누르고, 새로 열린 화면에서 <b>사본 만들기</b>를 누릅니다. <small>프로그램이 함께 복사된다는 안내가 나옵니다. 이 시트는 선생님만 볼 수 있습니다.</small></li>
+      </ol>
+      <div class="row"><a class="btn main" id="copySheet" target="_blank" rel="noopener">내 시트 만들기</a><button type="button" class="btn" data-next>만들었습니다</button></div>
+    </div></li>
+
+    <li class="step" data-n="2"><h2><button type="button"><i>2</i><span>시트에서 시작하기</span></button></h2><div class="in">
+      <ol class="do">
+        <li>만든 시트의 위쪽 메뉴 맨 오른쪽에서 <b>진로탐구 → 시작하기</b>를 누릅니다. <small>메뉴는 시트를 열고 몇 초 뒤에 생깁니다.</small></li>
+        <li>권한을 묻는 창에서 내 계정을 고르고 <b>허용</b>합니다.
+          <small>“Google에서 확인하지 않은 앱”이 나오면 <b>고급</b>을 누르고 아래 줄의 <b>이동</b>을 누릅니다. 선생님 시트에 복사된 프로그램이 선생님 계정으로 움직이려고 묻는 것입니다.</small>
+          <small>허용한 뒤 아무 일도 없으면 <b>시작하기</b>를 한 번 더 누릅니다.</small></li>
+        <li>학생 화면에 보일 이름을 씁니다. <small>예: 가나고 진로 김선생님</small></li>
+        <li><b>학생명단</b> 탭에 학번과 이름을 붙여 넣습니다.</li>
+        <li><b>진로탐구 → 개인 코드 만들기</b>를 누릅니다. <small><b>개인 코드 쪽지 인쇄</b>로 뽑아 학생에게 나눠 줍니다.</small></li>
+      </ol>
+      <details><summary>진로탐구 메뉴가 안 보일 때</summary><div><p>시트를 새로 고침(F5)하고 10초쯤 기다립니다. 그래도 없으면 <b>확장 프로그램 → Apps Script</b>를 눌러 보세요. 내용이 비어 있으면 복사가 덜 된 것이니, 1번으로 돌아가 사본을 다시 만듭니다.</p></div></details>
+      <div class="row"><button type="button" class="btn main" data-next>다 했습니다</button></div>
+    </div></li>
+
+    <li class="step" data-n="3"><h2><button type="button"><i>3</i><span>제출받을 주소 만들기</span></button></h2><div class="in">
+      <ol class="do">
+        <li>시트에서 <b>진로탐구 → 웹 앱으로 배포하는 방법</b>을 누르고 <b>배포할 화면 열기</b>를 누릅니다.</li>
+        <li>새 화면의 오른쪽 위에서 <b>배포 → 새 배포</b>를 누릅니다.</li>
+        <li><b>유형 선택</b> 옆의 톱니바퀴를 눌러 <b>웹 앱</b>을 고릅니다.</li>
+        <li>두 가지를 이렇게 맞춥니다. <small>다음 사용자 인증 정보로 실행: <b>나</b></small><small>액세스 권한이 있는 사용자: <b>모든 사용자</b></small></li>
+        <li><b>배포</b>를 누르고, 나온 <b>웹 앱 URL</b>을 복사합니다.</li>
+      </ol>
+      <details id="blocked"><summary>‘모든 사용자’가 없을 때</summary><div>
+        <p>학교에서 바깥 접속을 막아 둔 것입니다. 정보 담당 선생님께 허용을 요청하거나, 배포하지 않고 파일로 모을 수 있습니다.</p>
+        <ol class="do">
+          <li>학생에게 아래 <b>학생 화면 링크</b>를 줍니다.</li>
+          <li>학생은 카드를 다 쓰고 <b>백업 파일 저장</b>을 눌러, 그 파일을 클래스룸 과제에 냅니다.</li>
+          <li>선생님은 파일을 내려받고, 시트의 <b>진로탐구 → 학생 기록 보기 → 백업 파일 가져오기</b>에서 한꺼번에 고릅니다.</li>
+        </ol>
+        <div class="row"><button type="button" class="btn" id="copyPlain">학생 화면 링크 복사</button></div>
+      </div></details>
+      <div class="row"><button type="button" class="btn main" data-next>복사했습니다</button></div>
+    </div></li>
+
+    <li class="step" data-n="4"><h2><button type="button"><i>4</i><span>우리 반 링크 만들기</span></button></h2><div class="in">
+      <label for="app">3번에서 복사한 웹 앱 URL</label>
+      <input id="app" type="url" autocomplete="off" spellcheck="false" placeholder="여기에 붙여 넣으세요">
+      <div class="row"><button type="button" class="btn main" id="make">확인하고 링크 만들기</button></div>
+      <div id="result" role="status"></div>
+    </div></li>
+  </ol>
+
+  <section class="more">
+    <h2>알아 두실 것</h2>
+    <details><summary>시트 없이 PDF로만 받기</summary><div>
+      <p>준비할 것이 없습니다. 학생 화면 링크를 그대로 나눠 주고, 학생이 저장한 PDF를 클래스룸 과제로 받으세요. 이때 학생의 글은 학생 기기에만 저장됩니다.</p>
+      <div class="row"><button type="button" class="btn" id="copyPlain2">학생 화면 링크 복사</button></div>
+    </div></details>
+    <details><summary>누가 학생 기록을 볼 수 있나요?</summary><div>
+      <p>시트 주인인 선생님과, 선생님이 시트를 공유한 사람만 볼 수 있습니다. 이 프로그램을 만든 사람에게는 가지 않습니다.</p>
+      <p>학생은 학번과 개인 코드를 넣어야 하고, 자기 카드와 선생님이 남긴 말만 볼 수 있습니다.</p>
+    </div></details>
+    <details><summary>자주 묻는 것</summary><div><dl>
+      <dt>학생 기록은 어디에서 보나요?</dt><dd>시트 메뉴 <b>진로탐구 → 학생 기록 보기</b>에서 봅니다.</dd>
+      <dt>반이 여러 개인데 시트도 여러 개 만들어야 하나요?</dt><dd>하나면 됩니다. <b>학생명단</b>의 <b>반</b> 칸에 나누어 쓰고, 링크도 하나만 씁니다.</dd>
+      <dt>링크를 잃어버렸어요.</dt><dd>4번에 같은 웹 앱 URL을 다시 넣으면 같은 링크가 나옵니다. URL은 Apps Script의 <b>배포 → 배포 관리</b>에 있습니다.</dd>
+      <dt>새 학년도에는요?</dt><dd><b>학생명단</b>에 새 줄로 넣습니다. 링크는 그대로 씁니다.</dd>
+      <dt>그만 쓰려면요?</dt><dd><b>설정</b> 탭의 <b>제출 받기</b>를 <b>아니오</b>로 바꾸면 더는 제출되지 않습니다.</dd>
+      <dt>학교 절차가 필요한가요?</dt><dd>학번, 이름, 학생의 글을 구글 시트에 모으고 유튜브 영상을 봅니다. 학교의 개인정보 절차를 먼저 확인해 주세요.</dd>
+    </dl></div></details>
+  </section>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'cvs:step';
+  const h = (tag, attrs, ...kids) => {
+    const el = document.createElement(tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => { if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (v === true) el.setAttribute(k, ''); else if (v != null && v !== false) el.setAttribute(k, v); });
+    el.append(...kids.flat().filter((x) => x != null && x !== false));
+    return el;
+  };
+  const WEB = /^https?:$/.test(location.protocol);
+  const studentUrl = () => new URL('./', location.href.split(/[?#]/)[0]).href;
+  const steps = [...document.querySelectorAll('.step')];
+  let at = 1, top = 1;
+  try { const v = JSON.parse(localStorage.getItem(KEY)); if (v) { at = Math.min(4, Math.max(1, v.at | 0)); top = Math.min(5, Math.max(at, v.top | 0)); } } catch (e) {}
+
+  function draw() {
+    steps.forEach((el, i) => {
+      const n = i + 1, on = n === at, b = el.querySelector('h2 button');
+      el.classList.toggle('on', on); el.classList.toggle('done', n < top);
+      el.querySelector('.in').hidden = !on;
+      b.setAttribute('aria-expanded', String(on));
+      b.querySelector('i').textContent = n < top && !on ? '✓' : n;
+    });
+    try { localStorage.setItem(KEY, JSON.stringify({ at, top })); } catch (e) {}
+  }
+  function go(n) {
+    at = n; top = Math.max(top, n); draw();
+    const el = steps[n - 1]; el.scrollIntoView({ block: 'start' }); el.querySelector('h2 button').focus({ preventScroll: true });
+  }
+  steps.forEach((el, i) => {
+    el.querySelector('h2 button').addEventListener('click', () => { at = at === i + 1 ? 0 : i + 1; draw(); });
+    const next = el.querySelector('[data-next]'); if (next) next.addEventListener('click', () => go(i + 2));
+  });
+
+  let toastTimer;
+  function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 3000); }
+  async function copy(text, done, box) {
+    try { await navigator.clipboard.writeText(text); toast(done); }
+    catch (e) { if (box) { box.focus(); box.select(); } toast('자동으로 복사하지 못했습니다. 글을 직접 골라 복사해 주세요.'); if (!box) window.prompt('아래 글을 복사하세요.', text); }
+  }
+
+  /* 빈 시트 */
+  const sheet = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})/.exec((document.querySelector('meta[name="sheet-url"]').content || '').trim());
+  const note = (t) => $('notes').append(h('p', { class: 'notice' }, t));
+  if (sheet) $('copySheet').href = 'https://docs.google.com/spreadsheets/d/' + sheet[1] + '/copy';
+  else { $('copySheet').hidden = true; note('아직 나눠 줄 빈 시트가 연결되지 않았습니다. 이 화면을 올린 선생님께 알려 주세요.'); }
+  if (!WEB) note('파일로 열면 링크를 만들 수 없습니다. 깃허브에 올린 뒤 인터넷 주소로 열어 주세요.');
+  const plain = () => (WEB ? copy(studentUrl(), '학생 화면 링크를 복사했습니다.') : toast('인터넷 주소로 열어야 링크가 생깁니다.'));
+  $('copyPlain').addEventListener('click', plain); $('copyPlain2').addEventListener('click', plain);
+
+  /* 붙여 넣은 주소에서 웹 앱의 번호를 꺼낸다 */
+  function readApp(text) {
+    const t = text.trim();
+    if (!t) return { error: '3번에서 복사한 웹 앱 URL을 붙여 넣어 주세요.' };
+    if (/docs\.google\.com\/spreadsheets/.test(t)) return { error: '이것은 시트 주소입니다. 3번의 배포를 마치면 나오는 웹 앱 URL을 넣어 주세요.' };
+    const m = /^https:\/\/script\.google\.com\/(?:a\/macros\/([a-z0-9.-]+)\/|a\/([a-z0-9.-]+)\/macros\/|macros\/)s\/([\w-]{20,200})\/(exec|dev)(?:[?#].*)?$/i.exec(t);
+    if (!m) return { error: /^https:\/\/script\.google\.com\//.test(t) ? '프로그램을 고치는 화면의 주소입니다. 배포 창에 나온 웹 앱 URL을 넣어 주세요. 주소가 /exec로 끝납니다.' : '웹 앱 URL이 아닙니다. https://script.google.com 으로 시작해서 /exec로 끝나는 주소를 넣어 주세요.' };
+    if (m[4].toLowerCase() === 'dev') return { error: '선생님만 열 수 있는 시험용 주소입니다. 배포 → 배포 관리에 있는, /exec로 끝나는 주소를 넣어 주세요.' };
+    const domain = (m[1] || m[2] || '').toLowerCase();
+    return { ids: domain ? [m[3], m[3] + '@' + domain] : [m[3]] };   // 학교 주소가 없는 짧은 모양을 먼저 써 본다
+  }
+  const urlOf = (id) => { const [a, d] = id.split('@'); return 'https://script.google.com/' + (d ? 'a/macros/' + d + '/' : 'macros/') + 's/' + a + '/exec'; };
+  async function ask(id) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
+    try {
+      const r = await fetch(urlOf(id), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'config' }), signal: ctl.signal });
+      return await r.json();
+    } catch (e) { return null; } finally { clearTimeout(timer); }
+  }
+  const say = (t, wait) => $('result').replaceChildren(h('p', { class: 'msg' + (wait ? ' wait' : '') }, t));
+  let turn = 0;
+  async function make() {
+    const my = ++turn, r = readApp($('app').value);
+    if (r.error) { say(r.error); $('app').focus(); return; }
+    if (!WEB) { say('파일로 열면 링크를 만들 수 없습니다. 깃허브에 올린 주소로 열어 주세요.'); return; }
+    say('선생님 시트에 연결하는 중입니다.', true); $('make').disabled = true;
+    let got = null, id = '';
+    for (const x of r.ids) { const a = await ask(x); if (a && typeof a === 'object') { got = a; id = x; break; } }
+    $('make').disabled = false;
+    if (my !== turn) return;
+    if (!got) return say('연결하지 못했습니다. 3번에서 “액세스 권한이 있는 사용자”를 “모든 사용자”로 골랐는지 확인해 주세요. 방금 배포했다면 1분 뒤에 다시 눌러 보세요.');
+    if (got.code === 'setup') return say('시트가 아직 준비되지 않았습니다. 2번으로 돌아가 시트에서 “시작하기”를 눌러 주세요.');
+    if (!got.ok || got.app !== 'career-video-explorer') return say('진로 영상 탐구의 주소가 아닙니다. 1번에서 만든 시트에서 배포한 주소인지 확인해 주세요.');
+    done(id, got);
+  }
+  function done(id, got) {
+    const link = studentUrl() + '#c=' + id, owner = String(got.owner || '').trim();
+    const box = h('input', { type: 'text', id: 'link', readonly: true, value: link, 'aria-label': '우리 반 링크', onfocus: (e) => e.target.select() });
+    const guide = ['[진로 영상 탐구]', '1. 아래 링크를 크롬이나 사파리로 여세요. 카카오톡 안에서 열리면 “다른 브라우저로 열기”를 누릅니다.', link,
+      '2. 학번과 이름을 쓰고, 관심 있는 영상을 골라 카드를 씁니다.', '3. 마무리 화면에서 “선생님께 제출”을 누르고, 나눠 준 쪽지의 개인 코드를 씁니다.', '개인 코드는 다른 사람에게 알려 주지 마세요.'].join('\n');
+    const warn = [];
+    if (got.hasStudents === undefined) warn.push('링크는 쓸 수 있지만 시트의 프로그램이 예전 판입니다. Code.gs와 Dashboard.html을 새것으로 바꾸면, 학생이 쓴 글이 시트의 제자리에 모두 들어갑니다.');
+    if (got.hasStudents === false) warn.push('아직 개인 코드가 있는 학생이 없습니다. 시트의 학생명단을 채우고 “개인 코드 만들기”를 눌러야 학생이 제출할 수 있습니다.');
+    if (got.accepting === false) warn.push('지금은 제출을 받지 않게 되어 있습니다. 시트의 설정 탭에서 “제출 받기”를 “예”로 바꿔 주세요.');
+    if (got.hasStudents !== undefined && !owner) warn.push('학생 화면에 보일 이름이 비어 있습니다. 시트의 설정 탭에서 “학생 화면에 보일 이름”을 써 주세요.');
+    top = 5; draw();
+    $('result').replaceChildren(h('div', { class: 'ok' },
+      h('b', { class: 't' }, '✓ 우리 반 링크가 만들어졌습니다'),
+      h('p', {}, owner ? '학생이 제출하면 “' + owner + '” 시트에 쌓입니다.' : '학생이 제출하면 선생님 시트에 쌓입니다.'),
+      box,
+      h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn main', onclick: () => copy(link, '우리 반 링크를 복사했습니다.', box) }, '링크 복사'),
+        h('button', { type: 'button', class: 'btn', onclick: () => copy(guide, '학생 안내문을 복사했습니다.') }, '학생 안내문 복사'),
+        h('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener' }, '학생처럼 열어 보기'))),
+    ...warn.map((t) => h('p', { class: 'msg' }, t)),
+    h('p', { class: 'help', style: 'margin-top:12px' }, '나눠 주기 전에 시험해 보세요. 학생명단에 선생님 줄(예: 학번 99999)을 넣고 개인 코드를 만든 뒤, 학생처럼 카드 한 장을 제출합니다. 활동기록 탭에 한 줄이 생기면 됩니다.'));
+  }
+  $('make').addEventListener('click', make);
+  $('app').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); make(); } });
+  draw();
+})();
+</script>
+</body>
+</html>
